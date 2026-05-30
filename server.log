@@ -1,0 +1,5 @@
+
+> db2complet@1.0.0 start
+> node server.js
+
+Servidor listo en http://localhost:3001

@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Taller BD II — Asignación de Pensums</title>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       ESTILOS — CSS Vanilla, sin frameworks externos
+  ═══════════════════════════════════════════════════════════ -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════
+     HEADER
+═══════════════════════════════════════════════════════════ -->
+<header>
+  <div class="logo"></div>
+  <div>
+    <h1>Sistema de Asignación de Pensums</h1>
+    <p>Taller de Base de Datos II — Simulación de Procedimientos y Triggers</p>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════════════════════
+     CONTENIDO PRINCIPAL
+═══════════════════════════════════════════════════════════ -->
+<div class="container">
+
+  <!-- ─── SECCIÓN 1: BÚSQUEDA DE ESTUDIANTES ─────────────── -->
+  <div class="card">
+    <div class="card-header">
+      <div class="step-badge">1</div>
+      <h2>Búsqueda y Selección de Estudiante</h2>
+    </div>
+    <div class="card-body">
+      <div class="form-row" style="display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 20px;">
+        <div class="form-group" style="flex: 1; min-width: 200px; margin-bottom: 0;">
+          <label for="input-buscar">Buscar estudiante</label>
+          <input type="text" id="input-buscar" placeholder="ID, nombre o apellido…" style="margin-bottom: 0;" />
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-primary" id="btn-buscar" type="button">
+             Buscar
+          </button>
+          <button class="btn btn-success" id="btn-abrir-agregar" type="button">
+             Agregar Tercero
+          </button>
+        </div>
+      </div>
+
+      <!-- ─── NUEVO: Formulario de Registro de Tercero (Textfields) ─── -->
+      <div id="wrapper-form-agregar" style="display:none; margin-bottom: 25px; padding: 20px; border: 1px solid var(--clr-border); border-radius: 8px; background: #fdfdfd; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);">
+        <h3 style="margin-top:0; font-size:16px; color: var(--clr-primary); border-bottom: 1px solid #eee; padding-bottom: 8px; margin-bottom: 15px;">
+          Registrar Nuevo Tercero en Oracle
+        </h3>
+        <form id="form-agregar-tercero-inline">
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="add-inline-tipo-doc">Tipo Doc <span style="color:var(--clr-accent);">*</span></label>
+              <input type="text" id="add-inline-tipo-doc" placeholder="CC, TI, CE..." required />
+            </div>
+            <div class="form-group">
+              <label for="add-inline-nro-doc">Nro. Documento <span style="color:var(--clr-accent);">*</span></label>
+              <input type="text" id="add-inline-nro-doc" placeholder="Ej: 10203040" required />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="add-inline-nombres">Nombres <span style="color:var(--clr-accent);">*</span></label>
+              <input type="text" id="add-inline-nombres" placeholder="Nombres" required />
+            </div>
+            <div class="form-group">
+              <label for="add-inline-apellidos">Apellidos <span style="color:var(--clr-accent);">*</span></label>
+              <input type="text" id="add-inline-apellidos" placeholder="Apellidos" required />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="add-inline-genero">Género <span style="color:var(--clr-accent);">*</span></label>
+              <select id="add-inline-genero" required>
+                <option value="">Selecciona</option>
+                <option value="M">Masculino</option>
+                <option value="F">Femenino</option>
+                <option value="O">Otro</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="add-inline-tipo">Rol/Tipo <span style="color:var(--clr-accent);">*</span></label>
+              <select id="add-inline-tipo" required>
+                <option value="0">Estudiante</option>
+                <option value="1">Docente</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="add-inline-direc">Dirección <span style="color:var(--clr-accent);">*</span></label>
+            <input type="text" id="add-inline-direc" placeholder="Dirección de residencia" required />
+          </div>
+          <div class="grid-2">
+            <div class="form-group"><label for="add-inline-correo">Correo <span style="color:var(--clr-accent);">*</span></label><input type="email" id="add-inline-correo" required /></div>
+            <div class="form-group"><label for="add-inline-movil">Móvil <span style="color:var(--clr-accent);">*</span></label><input type="text" id="add-inline-movil" required /></div>
+          </div>
+          <div style="text-align: right; margin-top: 15px;">
+            <button class="btn btn-success" id="btn-guardar-inline" type="submit">💾 Registrar en Oracle (SP_ING_TERCEROS)</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="table-wrapper">
+        <table id="tabla-estudiantes">
+          <thead>
+            <tr>
+              <th>TERC_ID</th>
+              <th>Tipo doc.</th>
+              <th>Nro. doc.</th>
+              <th>Nombres</th>
+              <th>Apellidos</th>
+              <th>Género</th>
+              <th>Rol</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-estudiantes">
+            <!-- Filas renderizadas dinámicamente por JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Strip de selección actual -->
+      <div id="info-seleccion">
+        Seleccionado: <strong id="info-nombre-sel">—</strong>
+        &nbsp;|&nbsp; ID: <strong id="info-id-sel">—</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── SECCIÓN 2: PROGRAMA Y PENSUM ────────────────────── -->
+  <div class="card">
+    <div class="card-header">
+      <div class="step-badge">2</div>
+      <h2>Selección de Programa y Pensum</h2>
+    </div>
+    <div class="card-body">
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="sel-programa">Programa académico</label>
+          <select id="sel-programa">
+            <option value="">— Selecciona un programa —</option>
+            <!-- Opciones inyectadas dinámicamente -->
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="sel-pensum">Plan de estudio (Pensum)</label>
+          <select id="sel-pensum" disabled>
+            <option value="">— Primero elige un programa —</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── SECCIÓN 3: ASIGNAR PENSUM ───────────────────────── -->
+  <div class="card">
+    <div class="card-header">
+      <div class="step-badge">3</div>
+      <h2>Acción: Asignar Pensum</h2>
+    </div>
+    <div class="card-body">
+      <p style="font-size:12px;color:var(--clr-text-3);margin-bottom:14px;">
+        Al confirmar, se ejecuta <code>SP_ING_TERC_PENSUMS</code> que registra la matrícula
+        y activa el trigger <code>TR_MAT_PRIMIPAROS</code> para cargar las materias de
+        <strong>Nivel 1</strong> automáticamente en el historial académico.
+      </p>
+      <div class="actions-bar">
+        <button class="btn btn-outline" id="btn-examinar" disabled>
+           Examinar Registro
+        </button>
+        <button class="btn btn-success" id="btn-asignar">
+           Asignar Pensums
+        </button>
+      </div>
+      <!-- Área de notificación inline -->
+      <div id="notificacion"></div>
+    </div>
+  </div>
+
+  <!-- ─── SECCIÓN 4: MÓDULO DE AUDITORÍA ──────────────────── -->
+  <div class="card">
+    <div class="card-header">
+      <div class="step-badge">4</div>
+      <h2>Módulo de Auditoría — Examinar Registro</h2>
+    </div>
+    <div class="card-body">
+      <p style="font-size:12px;color:var(--clr-text-3);">
+        Esta sección se activa después de asignar el pensum exitosamente. Muestra
+        el estado actual de <code>BD_HISTORIAS</code> para el estudiante seleccionado.
+      </p>
+
+      <!-- Contenedor de auditoría (oculto por defecto) -->
+      <div id="contenedor-auditoria">
+        <div class="separator"></div>
+
+        <!-- Chips de información del alumno -->
+        <div class="audit-header" id="audit-chips">
+          <!-- Inyectado por JS -->
+        </div>
+
+        <!-- Nota informativa del trigger -->
+        <div class="audit-note">
+          ℹLas asignaturas listadas fueron cargadas automáticamente por el trigger
+          <code>TR_MAT_PRIMIPAROS</code> al ejecutar <code>SP_ING_TERC_PENSUMS</code>.
+          El estudiante es <strong>primíparo</strong> — todas las notas están en <code>NULL</code>
+          (pendientes de evaluación).
+        </div>
+
+        <!-- Tabla de historial académico -->
+        <div class="table-wrapper">
+          <table id="tabla-historial">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>CURS_ID</th>
+                <th>Asignatura</th>
+                <th>Nivel</th>
+                <th>Docente</th>
+                <th>HIST_NOTA</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-historial">
+              <!-- Filas renderizadas por JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="audit-count">
+          <span id="audit-total-text">Total de materias matriculadas: <strong>0</strong></span>
+          <span class="badge badge-green" id="badge-estado">Matrícula activa</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<div class="modal-backdrop" id="modal-tercero" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-tercero-title">
+    <div class="modal-header">
+      <h2 id="modal-tercero-title">Editar tercero</h2>
+      <button class="btn-icon" id="btn-cerrar-modal" type="button" aria-label="Cerrar">x</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-terc-id" />
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="edit-tipo-doc">Tipo documento</label>
+          <input type="text" id="edit-tipo-doc" placeholder="CC, TI, CE..." />
+        </div>
+        <div class="form-group">
+          <label for="edit-nro-doc">Número documento</label>
+          <input type="text" id="edit-nro-doc" placeholder="Número de documento" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="edit-genero">Género</label>
+        <select id="edit-genero">
+          <option value="">Selecciona</option>
+          <option value="M">Masculino</option>
+          <option value="F">Femenino</option>
+          <option value="O">Otro</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" id="btn-cancelar-edicion" type="button">Cancelar</button>
+      <button class="btn btn-success" id="btn-guardar-tercero" type="button">Guardar cambios</button>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop" id="modal-agregar-tercero" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-agregar-title">
+    <div class="modal-header">
+      <h2 id="modal-agregar-title">Agregar Tercero (Estudiante/Docente)</h2>
+      <button class="btn-icon" id="btn-cerrar-agregar" type="button" aria-label="Cerrar">x</button>
+    </div>
+    <div class="modal-body">
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="add-tipo-doc">Tipo documento <span style="color:var(--clr-accent);">*</span></label>
+          <input type="text" id="add-tipo-doc" placeholder="CC, TI, CE..." required />
+        </div>
+        <div class="form-group">
+          <label for="add-nro-doc">Número documento <span style="color:var(--clr-accent);">*</span></label>
+          <input type="text" id="add-nro-doc" placeholder="Número de documento" required />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="add-nombres">Nombres <span style="color:var(--clr-accent);">*</span></label>
+          <input type="text" id="add-nombres" placeholder="Nombres del tercero" required />
+        </div>
+        <div class="form-group">
+          <label for="add-apellidos">Apellidos <span style="color:var(--clr-accent);">*</span></label>
+          <input type="text" id="add-apellidos" placeholder="Apellidos del tercero" required />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="add-genero">Género <span style="color:var(--clr-accent);">*</span></label>
+          <select id="add-genero" required>
+            <option value="">Selecciona</option>
+            <option value="M">Masculino</option>
+            <option value="F">Femenino</option>
+            <option value="O">Otro</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="add-tipo">Rol/Tipo <span style="color:var(--clr-accent);">*</span></label>
+          <select id="add-tipo" required>
+            <option value="0">Estudiante</option>
+            <option value="1">Docente</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="add-direc">Dirección <span style="color:var(--clr-accent);">*</span></label>
+        <input type="text" id="add-direc" placeholder="Calle, Carrera, Transversal..." required />
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="add-correo">Correo <span style="color:var(--clr-accent);">*</span></label>
+          <input type="email" id="add-correo" placeholder="ejemplo@correo.com" required />
+        </div>
+        <div class="form-group">
+          <label for="add-movil">Móvil/Teléfono <span style="color:var(--clr-accent);">*</span></label>
+          <input type="text" id="add-movil" placeholder="Número de contacto" required />
+        </div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" id="btn-cancelar-agregar" type="button">Cancelar</button>
+      <button class="btn btn-success" id="btn-guardar-nuevo-tercero" type="button">Guardar Estudiante/Docente</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Sistema Académico Universitario — Taller BD II &nbsp;|&nbsp;
+  <code>SP_ING_TERC_PENSUMS</code> + <code>TR_MAT_PRIMIPAROS</code>
+</footer>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     JAVASCRIPT — Manipulación del DOM y modelo de datos
+═══════════════════════════════════════════════════════════ -->
+<script src="script.js"></script>
+</body>
+</html>
